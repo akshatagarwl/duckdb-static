@@ -40,10 +40,19 @@
         smoke = pkgs.pkgsStatic.callPackage ./test/smoke.nix {
           duckdb = self.packages.${pkgs.stdenv.hostPlatform.system}.duckdb;
         };
+        # Every community extension in sources.json, linked on request.
+        smoke-community = pkgs.pkgsStatic.callPackage ./test/smoke.nix {
+          duckdb = pkgs.pkgsStatic.callPackage ./package.nix {
+            communityExtensions = lib.attrNames (lib.importJSON ./sources.json).community;
+          };
+        };
       });
 
       # For other extension sets or another package set (not cached):
-      #   pkgs.pkgsStatic.callPackage duckdb-static.lib.package { inTreeExtensions = [ ... ]; }
+      #   pkgs.pkgsStatic.callPackage duckdb-static.lib.package {
+      #     inTreeExtensions = [ ... ];
+      #     communityExtensions = [ "gatekeeper" ];
+      #   }
       lib.package = ./package.nix;
 
       formatter = forAllSystems (pkgs: pkgs.nixfmt);

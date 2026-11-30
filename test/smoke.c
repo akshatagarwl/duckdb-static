@@ -68,6 +68,34 @@ static void expect(const char *sql, const char *want) {
 	duckdb_free(got);
 }
 
+// Whether `name` is one of the <extension>=<version> arguments.
+static int linked(int argc, char **argv, const char *name) {
+	size_t n = strlen(name);
+	for (int i = 2; i < argc; i++) {
+		if (strncmp(argv[i], name, n) == 0 && argv[i][n] == '=') {
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// gatekeeper (a community extension, linked on request): allow one table,
+// then enforce on a fresh connection.
+static void gatekeeper(duckdb_database db) {
+	run("CREATE TABLE secrets AS SELECT 'x' AS token");
+	run("CALL gatekeeper_configure(allowed_tables := [{schema_path: ['main'], 'table': 't'}])");
+	expect("SELECT code FROM gatekeeper_validate('SELECT * FROM secrets')", "forbidden");
+	duckdb_disconnect(&con);
+	if (duckdb_connect(db, &con) == DuckDBError) {
+		fail("connect", "second connection");
+	}
+	run("CREATE TABLE t AS SELECT range AS v FROM range(4)");
+	run("CALL gatekeeper_enforce()");
+	expect("WITH w AS (SELECT v FROM t) SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM w", "0,1,2,3");
+	refused("SELECT * FROM secrets", "Permission Error");
+	refused("SELECT getenv('HOME')", "Permission Error");
+}
+
 int main(int argc, char **argv) {
 	if (argc < 2) {
 		fail("usage", "smoke v<version> <extension>=<version>...");
@@ -115,19 +143,11 @@ int main(int argc, char **argv) {
 	expect("SELECT count(*) > 0 FROM duckdb_secret_types() WHERE type = 's3'", "true");              // httpfs
 	expect("SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'quack%'", "true");     // quack
 
-	// gatekeeper: allow one table, then enforce on a fresh connection.
-	run("CREATE TABLE secrets AS SELECT 'x' AS token");
-	run("CALL gatekeeper_configure(allowed_tables := [{schema_path: ['main'], 'table': 't'}])");
-	expect("SELECT code FROM gatekeeper_validate('SELECT * FROM secrets')", "forbidden");
-	duckdb_disconnect(&con);
-	if (duckdb_connect(db, &con) == DuckDBError) {
-		fail("connect", "second connection");
+	if (linked(argc, argv, "gatekeeper")) {
+		gatekeeper(db);
+	} else {
+		refused("SELECT * FROM gatekeeper_validate('SELECT 1')", "gatekeeper_validate");
 	}
-	run("CREATE TABLE t AS SELECT range AS v FROM range(4)");
-	run("CALL gatekeeper_enforce()");
-	expect("WITH w AS (SELECT v FROM t) SELECT string_agg(v::VARCHAR, ',' ORDER BY v) FROM w", "0,1,2,3");
-	refused("SELECT * FROM secrets", "Permission Error");
-	refused("SELECT getenv('HOME')", "Permission Error");
 
 	duckdb_disconnect(&con);
 	duckdb_close(&db);

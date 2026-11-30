@@ -10,6 +10,7 @@
 # if the two disagree. Community extensions (`community` in sources.json) are
 # not pinned by DuckDB: each is pinned to a release tag of its own, and records
 # the DuckDB commit that release targets, which must be the one built here.
+# None is linked unless asked for by name in `communityExtensions`.
 #
 # Output:
 #   lib/libduckdb_static.a  DuckDB, the extensions, a generated
@@ -40,6 +41,8 @@
     "json"
     "icu"
   ],
+  # Community extensions to link, by their name in sources.json's `community`.
+  communityExtensions ? [ ],
 }:
 let
   inherit (sources.duckdb) version;
@@ -88,17 +91,27 @@ let
       submodules = lib.mapAttrs (_: fetch) (ext.submodules or { });
     };
 
-  community = lib.mapAttrs (
-    name: ext:
+  pinnedCommunity = sources.community or { };
+
+  unknownCommunity = lib.subtractLists (lib.attrNames pinnedCommunity) communityExtensions;
+
+  community = lib.genAttrs communityExtensions (
+    name:
+    let
+      ext = pinnedCommunity.${name};
+    in
     if ext.duckdb == sources.duckdb.rev then
       withSources name ext
     else
       throw "duckdb-static: ${name} ${ext.tag} targets DuckDB ${ext.duckdb}, not ${sources.duckdb.rev} (v${version}); repin it in sources.json"
-  ) (sources.community or { });
+  );
 
   extensions = lib.mapAttrs withSources sources.extensions // community;
 
-  linked = inTreeExtensions ++ lib.attrNames extensions;
+  linked =
+    lib.throwIf (unknownCommunity != [ ])
+      "duckdb-static: no community extension ${lib.concatStringsSep ", " unknownCommunity} in sources.json (have: ${lib.concatStringsSep ", " (lib.attrNames pinnedCommunity)})"
+      (inTreeExtensions ++ lib.attrNames extensions);
 
   extensionConfig = builtins.toFile "extensions.cmake" (
     lib.concatStrings (

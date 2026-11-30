@@ -85,6 +85,13 @@ jobs:
           path: ${{ runner.temp }}/cache
           if-no-files-found: error
 
+      # Last, so it never holds back publishing the default archive. A DuckDB
+      # release leaves the community pins stale until they are repinned; that
+      # must not stop update.yml from moving main, so it only warns there.
+      - name: Smoke test with community extensions
+        continue-on-error: ${{ inputs.publish == true }}
+        run: nix build -L --no-link '.#checks.${{ matrix.system }}.smoke-community'
+
   # Publishes whatever passed: a system's NARs are exported only after its
   # smoke test, so a slow or failing system (macOS runners are scarce) does not
   # hold back the others. Moving main (update.yml) still needs all of them.

@@ -5,8 +5,7 @@ compiled in**, built from source with Nix, kept current automatically, and
 served from its own binary cache.
 
 Link `libduckdb_static.a` and you get DuckDB plus `core_functions`, `parquet`,
-`json`, `icu`, `ducklake`, `httpfs`, `postgres_scanner`, `quack` and the
-community extension [`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper), with their
+`json`, `icu`, `ducklake`, `httpfs`, `postgres_scanner` and `quack`, with their
 C dependencies (CRoaring, OpenSSL, curl, libpq, zlib) inside the same archive.
 A program built with it never downloads or `dlopen`s an extension, so it can be
 a single static binary that runs anywhere, offline. On Linux the archive is
@@ -56,6 +55,21 @@ Link with the C++ driver of the same toolchain (for the C++ runtime), e.g.
 For another extension set (not cached):
 `pkgs.pkgsStatic.callPackage duckdb-static.lib.package { inTreeExtensions = [ ... ]; }`.
 
+### Community extensions
+
+`sources.json` also pins community extensions, currently
+[`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper). None is in the
+default archive; ask for one by name (this build is not in the cache):
+
+```nix
+pkgs.pkgsStatic.callPackage duckdb-static.lib.package {
+  communityExtensions = [ "gatekeeper" ];
+}
+```
+
+The package's `passthru.extensions.<name>.src` is the pinned source, for
+another build (such as a WebAssembly one) that must link the same release.
+
 ## The binary cache
 
 Each build on `main` is signed and published as assets of the
@@ -86,16 +100,19 @@ published to the cache, and only then fast-forwarded onto `main`, with a
 
 Community extensions are not pinned by DuckDB, so the updater keeps them as
 they are. Each entry in `community` names the DuckDB commit its release
-targets, and the build refuses to start when that is not the DuckDB being
-built: a new DuckDB release waits until each community extension is repinned
-to a release made for it.
+targets, and a build that asks for it refuses to start when that is not the
+DuckDB being built. The default archive does not wait for them: CI smoke-tests
+every community extension (`checks.<system>.smoke-community`), but on an
+automatic update a stale pin only warns, until it is repinned to a release made
+for the new DuckDB.
 
 `test/smoke.c` links the archive, registers the extensions, checks each one is
 statically linked at the pinned version, and uses them (a DuckLake table,
-Parquet, JSON, ICU time zones, the httpfs, postgres and quack catalogs, and a
-gatekeeper policy enforced on a connection), with
+Parquet, JSON, ICU time zones, the httpfs, postgres and quack catalogs), with
 autoloading and autoinstall compiled out. It also checks that the program
-links nothing but the operating system.
+links nothing but the operating system. `smoke-community` runs the same
+program against an archive with every community extension and also enforces a
+gatekeeper policy on a connection.
 
 ## Licence
 

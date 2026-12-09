@@ -10,7 +10,8 @@
 # if the two disagree. Community extensions (`community` in sources.json) are
 # not pinned by DuckDB: each is pinned to a release tag of its own (or, with no
 # `tag`, to a commit), and records the DuckDB commit it targets, which must be
-# the one built here.
+# the one built here. A community extension may list `patches` (files in
+# patches/) to apply to its source, for example to drop a phone-home.
 # None is linked unless asked for by name in `communityExtensions`.
 #
 # Output:
@@ -167,6 +168,9 @@ stdenv.mkDerivation {
         cp -r ${ext.src} ext-${name}
         chmod -R u+w ext-${name}
       ''
+      + lib.concatMapStrings (p: ''
+        patch -d ext-${name} -p1 < ${./patches + "/${p}"}
+      '') (ext.patches or [ ])
       + lib.concatStrings (
         lib.mapAttrsToList (path: src: ''
           rm -rf ext-${name}/${path}

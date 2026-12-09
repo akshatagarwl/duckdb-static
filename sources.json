@@ -53,6 +53,16 @@
       "rev": "a2eabb1693d0721b60b1f9bdee3914890c74b4e6",
       "hash": "sha256-H+AHVWTwQyOxo0M3xRD09j5jenWrMzZ4u41HZAHjHGA=",
       "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "textplot": {
+      "owner": "query-farm",
+      "repo": "textplot",
+      "rev": "7b398a72119d4420b5d83c902408b548ee9d4f9a",
+      "hash": "sha256-Ht+/5OxS1Jksjg2zKkOth0wkPhVN+boItL9ott30s3c=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c",
+      "patches": [
+        "textplot-charts-only.patch"
+      ]
     }
   }
 }

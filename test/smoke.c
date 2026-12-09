@@ -109,6 +109,13 @@ static void quackie_stack(void) {
 	       "user:message:hi");
 }
 
+// textplot (a community extension, linked on request, patched to charts only):
+// draw a bar; the QR code function and its dependency are dropped.
+static void textplot(void) {
+	expect("SELECT tp_bar(5, min := 0, max := 10, width := 4)", "\xF0\x9F\x9F\xA5\xF0\x9F\x9F\xA5\xE2\xAC\x9C\xE2\xAC\x9C");
+	refused("SELECT tp_qr('x')", "tp_qr");
+}
+
 int main(int argc, char **argv) {
 	if (argc < 2) {
 		fail("usage", "smoke v<version> <extension>=<version>...");
@@ -160,6 +167,11 @@ int main(int argc, char **argv) {
 		quackie_stack();
 	} else {
 		refused("SELECT * FROM read_session_events('x')", "read_session_events");
+	}
+	if (linked(argc, argv, "textplot")) {
+		textplot();
+	} else {
+		refused("SELECT tp_bar(1)", "tp_bar");
 	}
 	// Last: it enforces a policy on the connection that refuses the checks above.
 	if (linked(argc, argv, "gatekeeper")) {

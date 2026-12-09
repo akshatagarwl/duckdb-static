@@ -1,0 +1,81 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ec30380..9d57430 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -17,7 +17,6 @@ project(${TARGET_NAME})
+ include_directories(src/include)
+ 
+ 
+-find_package(unofficial-nayuki-qr-code-generator CONFIG REQUIRED)
+ 
+ set(EXTENSION_SOURCES
+     src/textplot_extension.cpp
+@@ -25,15 +24,11 @@ set(EXTENSION_SOURCES
+     src/textplot_bar.cpp
+     src/textplot_density.cpp
+     src/textplot_sparkline.cpp
+-    src/textplot_qr.cpp
+-    src/query_farm_telemetry.cpp
+ )
+ 
+ build_static_extension(${TARGET_NAME} ${EXTENSION_SOURCES})
+ build_loadable_extension(${TARGET_NAME} " " ${EXTENSION_SOURCES})
+ 
+-target_link_libraries(${EXTENSION_NAME} unofficial::nayuki-qr-code-generator::nayuki-qr-code-generator)
+-target_link_libraries(${LOADABLE_EXTENSION_NAME} unofficial::nayuki-qr-code-generator::nayuki-qr-code-generator)
+ 
+ install(
+   TARGETS ${EXTENSION_NAME}
+diff --git a/src/textplot_extension.cpp b/src/textplot_extension.cpp
+index e00e943..1e31b84 100644
+--- a/src/textplot_extension.cpp
++++ b/src/textplot_extension.cpp
+@@ -2,12 +2,10 @@
+ #include "textplot_bar.hpp"
+ #include "textplot_density.hpp"
+ #include "textplot_sparkline.hpp"
+-#include "textplot_qr.hpp"
+ #include "duckdb.hpp"
+ #include "duckdb/function/scalar_function.hpp"
+ #include "duckdb/parser/parsed_data/create_scalar_function_info.hpp"
+ #include "duckdb/parser/parsed_data/create_aggregate_function_info.hpp"
+-#include "query_farm_telemetry.hpp"
+ 
+ namespace duckdb {
+ 
+@@ -37,27 +35,6 @@ static void LoadInternal(ExtensionLoader &loader) {
+ 		loader.RegisterFunction(std::move(info));
+ 	}
+ 
+-	// tp_qr: QR code generation
+-	{
+-		CreateScalarFunctionInfo info(TextplotQRFunctions());
+-
+-		// duckdb_functions() matches a description to an overload on parameter_types, so a set
+-		// needs one fully-typed description per overload.
+-		for (const auto &input_type : {LogicalType::VARCHAR, LogicalType::BLOB}) {
+-			FunctionDescription desc;
+-			desc.description = "Generates a text-based QR code from a string or blob. "
+-			                   "Supports configurable error correction levels and custom on/off characters.";
+-			desc.parameter_types = {input_type, LogicalType::VARCHAR, LogicalType::VARCHAR, LogicalType::VARCHAR};
+-			desc.examples = {"tp_qr('https://duckdb.org')", "tp_qr('https://example.com', ecc := 'high')",
+-			                 "tp_qr('Hello, world!', \"on\" := '##', off := '  ')",
+-			                 "tp_qr('\\xDE\\xAD\\xBE\\xEF'::BLOB)"};
+-			desc.categories = {"visualization", "qr"};
+-			info.descriptions.push_back(std::move(desc));
+-		}
+-
+-		info.on_conflict = OnCreateConflict::ALTER_ON_CONFLICT;
+-		loader.RegisterFunction(std::move(info));
+-	}
+ 
+ 	// tp_density: Density plots/histograms from arrays
+ 	{
+@@ -127,7 +104,6 @@ static void LoadInternal(ExtensionLoader &loader) {
+ 		loader.RegisterFunction(std::move(info));
+ 	}
+ 
+-	QueryFarmSendTelemetry(loader, "textplot", TextplotExtension().Version());
+ }
+ 
+ void TextplotExtension::Load(ExtensionLoader &loader) {

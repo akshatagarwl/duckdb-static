@@ -58,13 +58,21 @@ For another extension set (not cached):
 ### Community extensions
 
 `sources.json` also pins community extensions, currently
-[`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper) and
-[`quackie_stack`](https://github.com/teaguesterling/duckdb_quackie_stack).
+[`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper),
+[`quackie_stack`](https://github.com/teaguesterling/duckdb_quackie_stack) and
+[`textplot`](https://github.com/query-farm/textplot).
 quackie_stack is pinned to a commit of
 [a fork](https://github.com/akshatagarwl/duckdb_quackie_stack) that carries
 memory fixes proposed upstream
 ([#2](https://github.com/teaguesterling/duckdb_quackie_stack/pull/2)); repin
-it to an upstream release tag once they are released. None is in the
+it to an upstream release tag once they are released.
+
+An entry may list `patches` (files in `patches/`) to apply to its source.
+textplot, whose DuckDB 2.0 builds are published only from Query.Farm's own
+repository, is built from its `v2.0` branch with
+[`textplot-charts-only.patch`](patches/textplot-charts-only.patch): it drops
+the ping that reports every load to Query.Farm, and `tp_qr` with the QR code
+library only it needs. None is in the
 default archive; ask for one by name (this build is not in the cache):
 
 ```nix

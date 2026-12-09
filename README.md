@@ -15,7 +15,7 @@ built for musl, so the program can be fully static.
 |---|---|
 | Systems | `x86_64-linux`, `aarch64-linux` (musl), `aarch64-darwin` |
 | Output | `lib/libduckdb_static.a`, `include/duckdb.h`, `include/duckdb_static_extension.h` |
-| Pins | `sources.json`: the DuckDB release, the extension commits that release pins, and a release tag for each community extension |
+| Pins | `sources.json`: the DuckDB release, the extension commits that release pins, and a release tag (or commit) for each community extension |
 | Cache | `https://github.com/akshatagarwl/duckdb-static/releases/download/nix-cache` |
 
 ## Use it
@@ -58,7 +58,13 @@ For another extension set (not cached):
 ### Community extensions
 
 `sources.json` also pins community extensions, currently
-[`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper). None is in the
+[`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper) and
+[`quackie_stack`](https://github.com/teaguesterling/duckdb_quackie_stack).
+quackie_stack is pinned to a commit of
+[a fork](https://github.com/akshatagarwl/duckdb_quackie_stack) that carries
+memory fixes proposed upstream
+([#2](https://github.com/teaguesterling/duckdb_quackie_stack/pull/2)); repin
+it to an upstream release tag once they are released. None is in the
 default archive; ask for one by name (this build is not in the cache):
 
 ```nix

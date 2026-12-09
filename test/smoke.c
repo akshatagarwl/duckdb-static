@@ -96,6 +96,19 @@ static void gatekeeper(duckdb_database db) {
 	refused("SELECT getenv('HOME')", "Permission Error");
 }
 
+// quackie_stack (a community extension, linked on request): read a pi session
+// of one user message.
+static void quackie_stack(void) {
+	run("COPY (SELECT * FROM (VALUES "
+	    "('{\"type\":\"session\",\"id\":\"s1\",\"timestamp\":\"2026-01-01T00:00:00Z\",\"cwd\":\"/\"}'), "
+	    "('{\"type\":\"message\",\"id\":\"m1\",\"timestamp\":\"2026-01-01T00:00:01Z\","
+	    "\"message\":{\"role\":\"user\",\"content\":\"hi\"}}'))) "
+	    "TO 'smoke-pi.jsonl' (FORMAT csv, HEADER false, QUOTE '', ESCAPE '', DELIMITER '\x01')");
+	expect("SELECT string_agg(actor || ':' || kind || ':' || content, ',' ORDER BY seq) "
+	       "FROM read_session_events('smoke-pi.jsonl')",
+	       "user:message:hi");
+}
+
 int main(int argc, char **argv) {
 	if (argc < 2) {
 		fail("usage", "smoke v<version> <extension>=<version>...");
@@ -143,6 +156,12 @@ int main(int argc, char **argv) {
 	expect("SELECT count(*) > 0 FROM duckdb_secret_types() WHERE type = 's3'", "true");              // httpfs
 	expect("SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'quack%'", "true");     // quack
 
+	if (linked(argc, argv, "quackie_stack")) {
+		quackie_stack();
+	} else {
+		refused("SELECT * FROM read_session_events('x')", "read_session_events");
+	}
+	// Last: it enforces a policy on the connection that refuses the checks above.
 	if (linked(argc, argv, "gatekeeper")) {
 		gatekeeper(db);
 	} else {

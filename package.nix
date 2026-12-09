@@ -8,8 +8,9 @@
 # release, and the exact commits that release pins for each out-of-tree
 # extension in its own .github/config/extensions/<name>.cmake. The build fails
 # if the two disagree. Community extensions (`community` in sources.json) are
-# not pinned by DuckDB: each is pinned to a release tag of its own, and records
-# the DuckDB commit that release targets, which must be the one built here.
+# not pinned by DuckDB: each is pinned to a release tag of its own (or, with no
+# `tag`, to a commit), and records the DuckDB commit it targets, which must be
+# the one built here.
 # None is linked unless asked for by name in `communityExtensions`.
 #
 # Output:
@@ -103,7 +104,7 @@ let
     if ext.duckdb == sources.duckdb.rev then
       withSources name ext
     else
-      throw "duckdb-static: ${name} ${ext.tag} targets DuckDB ${ext.duckdb}, not ${sources.duckdb.rev} (v${version}); repin it in sources.json"
+      throw "duckdb-static: ${name} ${ext.tag or ext.rev} targets DuckDB ${ext.duckdb}, not ${sources.duckdb.rev} (v${version}); repin it in sources.json"
   );
 
   extensions = lib.mapAttrs withSources sources.extensions // community;

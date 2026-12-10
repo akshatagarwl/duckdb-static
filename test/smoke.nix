@@ -19,6 +19,12 @@ stdenv.mkDerivation {
     # system frameworks curl and the TLS code use (proxies, trust store).
     $CXX smoke.o ${duckdb}/lib/libduckdb_static.a -o smoke ${lib.escapeShellArgs duckdb.linkFlags}
     ./smoke ${lib.escapeShellArgs args}
+    # The bundled SQLite is renamed, so a program can link its own SQLite too.
+    if $NM -g ${duckdb}/lib/libduckdb_static.a 2>/dev/null \
+      | awk '$2 ~ /^[TDBS]$/ { print $3 }' | grep -E '^_?sqlite3'; then
+      echo "libduckdb_static.a exports unprefixed SQLite symbols" >&2
+      exit 1
+    fi
     file smoke
     ${
       if stdenv.hostPlatform.isLinux then

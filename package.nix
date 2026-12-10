@@ -178,6 +178,27 @@ stdenv.mkDerivation {
           chmod -R u+w ext-${name}/${path}
         '') ext.submodules
       )
+      + lib.optionalString (name == "sqlite_scanner") ''
+        # sqlite_scanner compiles its own SQLite. Give each symbol it exports a
+        # duckdb_ prefix, so a program that also links SQLite (rusqlite, the
+        # system one) gets neither duplicate symbols nor a mix of two
+        # versions. Only exported symbols: renaming every sqlite3* name also
+        # renames macros sqlite3.c tests with #ifdef, which compiles code out.
+        # The defines are the extension's own (src/sqlite/CMakeLists.txt); the
+        # smoke check fails if a symbol is left unprefixed.
+        (
+          cd ext-${name}/src/sqlite
+          $CC -c -O0 -w -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_FTS4 \
+            -DSQLITE_ENABLE_FTS3_PARENTHESIS -DSQLITE_ENABLE_RTREE -DHAVE_USLEEP \
+            sqlite3.c -o symbols.o
+          $NM -g symbols.o | awk '$2 ~ /^[TDBSC]$/ { print $3 }' \
+            | grep -oE 'sqlite3[A-Za-z0-9_]*$' | sort -u \
+            | awk '{ print "#define " $1 " duckdb_" $1 }' > rename.h
+          test -s rename.h
+          for f in sqlite3.c sqlite3.h; do cat rename.h $f > $f.new && mv $f.new $f; done
+          rm symbols.o rename.h
+        )
+      ''
     ) extensions
   );
 

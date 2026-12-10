@@ -159,6 +159,9 @@ int main(int argc, char **argv) {
 	run("ATTACH 'ducklake:smoke.ducklake' AS lake (DATA_PATH 'smoke-data/')");           // ducklake
 	run("CREATE TABLE lake.t AS SELECT range AS v FROM range(10)");
 	expect("SELECT sum(v) FROM lake.t", "45");
+	run("ATTACH 'ducklake:sqlite:smoke-catalog.sqlite' AS sqlake (DATA_PATH 'smoke-sqlite-data/')"); // sqlite_scanner
+	run("CREATE TABLE sqlake.t AS SELECT range AS v FROM range(10)");
+	expect("SELECT sum(v) FROM sqlake.t", "45");
 	expect("SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'postgres%'", "true");   // postgres
 	expect("SELECT count(*) > 0 FROM duckdb_secret_types() WHERE type = 's3'", "true");              // httpfs
 	expect("SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'quack%'", "true");     // quack

@@ -36,6 +36,20 @@
       "repo": "duckdb-quack",
       "rev": "3bc63c01f80a13d57ca02a721dd13908c1d934c1",
       "hash": "sha256-DnmliMjsx2pgan7RVKT35Y2Ohj4mISDqKxFOYF/TWkY="
+    },
+    "sqlite_scanner": {
+      "owner": "duckdb",
+      "repo": "duckdb-sqlite",
+      "rev": "ce0987fda4f6393231c6783ee32f72ab873a6d3e",
+      "hash": "sha256-KgYk1WWuPmzxm4kZ+IvN+hZIzCVV66BX3Yxnt7lgrnE=",
+      "submodules": {
+        "database-connector": {
+          "owner": "duckdb",
+          "repo": "database-connector",
+          "rev": "c305670b5729cc6dbda8d395eeb63b4d1487c064",
+          "hash": "sha256-ARgCKrySFbAuSUp3A2PGY9/538qGha9zzG43hlMBgFo="
+        }
+      }
     }
   },
   "community": {

@@ -5,8 +5,9 @@ compiled in**, built from source with Nix, kept current automatically, and
 served from its own binary cache.
 
 Link `libduckdb_static.a` and you get DuckDB plus `core_functions`, `parquet`,
-`json`, `icu`, `ducklake`, `httpfs`, `postgres_scanner` and `quack`, with their
-C dependencies (CRoaring, OpenSSL, curl, libpq, zlib) inside the same archive.
+`json`, `icu`, `ducklake`, `httpfs`, `postgres_scanner`, `sqlite_scanner` and
+`quack`, with their C dependencies (CRoaring, OpenSSL, curl, libpq, SQLite, zlib)
+inside the same archive.
 A program built with it never downloads or `dlopen`s an extension, so it can be
 a single static binary that runs anywhere, offline. On Linux the archive is
 built for musl, so the program can be fully static.
@@ -132,4 +133,4 @@ gatekeeper policy on a connection.
 
 The packaging is MIT ([LICENSE](LICENSE)). DuckDB, its extensions and gatekeeper are MIT;
 the bundled libraries keep their own licences (OpenSSL: Apache-2.0, curl: curl,
-libpq: PostgreSQL, CRoaring: Apache-2.0/MIT, zlib: zlib).
+libpq: PostgreSQL, SQLite: public domain, CRoaring: Apache-2.0/MIT, zlib: zlib).

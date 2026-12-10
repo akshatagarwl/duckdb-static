@@ -21,7 +21,7 @@ stdenv.mkDerivation {
     ./smoke ${lib.escapeShellArgs args}
     # The bundled SQLite is renamed, so a program can link its own SQLite too.
     if $NM -g ${duckdb}/lib/libduckdb_static.a 2>/dev/null \
-      | awk '$2 ~ /^[TDBS]$/ { print $3 }' | grep -E '^_?sqlite3'; then
+      | awk 'NF == 3 && $2 != "U" { print $3 }' | grep -E '^_?sqlite3'; then
       echo "libduckdb_static.a exports unprefixed SQLite symbols" >&2
       exit 1
     fi

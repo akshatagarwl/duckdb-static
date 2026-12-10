@@ -184,6 +184,8 @@ stdenv.mkDerivation {
         # system one) gets neither duplicate symbols nor a mix of two
         # versions. Only exported symbols: renaming every sqlite3* name also
         # renames macros sqlite3.c tests with #ifdef, which compiles code out.
+        # Every defined type counts: sqlite3_version is R (read-only data) on
+        # Linux but S on macOS.
         # The defines are the extension's own (src/sqlite/CMakeLists.txt); the
         # smoke check fails if a symbol is left unprefixed.
         (
@@ -191,7 +193,7 @@ stdenv.mkDerivation {
           $CC -c -O0 -w -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_FTS4 \
             -DSQLITE_ENABLE_FTS3_PARENTHESIS -DSQLITE_ENABLE_RTREE -DHAVE_USLEEP \
             sqlite3.c -o symbols.o
-          $NM -g symbols.o | awk '$2 ~ /^[TDBSC]$/ { print $3 }' \
+          $NM -g symbols.o | awk 'NF == 3 && $2 != "U" { print $3 }' \
             | grep -oE 'sqlite3[A-Za-z0-9_]*$' | sort -u \
             | awk '{ print "#define " $1 " duckdb_" $1 }' > rename.h
           test -s rename.h

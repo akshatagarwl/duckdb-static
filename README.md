@@ -74,13 +74,17 @@ repository, is built from its `v2.0` branch with
 [`textplot-charts-only.patch`](patches/textplot-charts-only.patch): it drops
 the ping that reports every load to Query.Farm, and `tp_qr` with the QR code
 library only it needs. None is in the
-default archive; ask for one by name (this build is not in the cache):
+default archive. `packages.<system>.duckdb-community` links them all and is
+in the cache too, as is the same build asked for by name with every one of
+them in sorted order:
 
 ```nix
 pkgs.pkgsStatic.callPackage duckdb-static.lib.package {
-  communityExtensions = [ "gatekeeper" ];
+  communityExtensions = [ "gatekeeper" "quackie_stack" "textplot" ];
 }
 ```
+
+Any other set, such as `[ "gatekeeper" ]` alone, builds from source.
 
 The package's `passthru.extensions.<name>.src` is the pinned source, for
 another build (such as a WebAssembly one) that must link the same release.

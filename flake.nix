@@ -33,6 +33,11 @@
         # the cache holds. Consumers that want cache hits must use this
         # flake's nixpkgs (`inputs.nixpkgs.follows = "duckdb-static/nixpkgs"`).
         duckdb = pkgs.pkgsStatic.callPackage ./package.nix { };
+        # Plus every community extension in sources.json, also cached. A
+        # consumer gets the hit by asking for all of them, in this order.
+        duckdb-community = pkgs.pkgsStatic.callPackage ./package.nix {
+          communityExtensions = lib.attrNames (lib.importJSON ./sources.json).community;
+        };
         default = duckdb;
       });
 
@@ -40,15 +45,13 @@
         smoke = pkgs.pkgsStatic.callPackage ./test/smoke.nix {
           duckdb = self.packages.${pkgs.stdenv.hostPlatform.system}.duckdb;
         };
-        # Every community extension in sources.json, linked on request.
         smoke-community = pkgs.pkgsStatic.callPackage ./test/smoke.nix {
-          duckdb = pkgs.pkgsStatic.callPackage ./package.nix {
-            communityExtensions = lib.attrNames (lib.importJSON ./sources.json).community;
-          };
+          duckdb = self.packages.${pkgs.stdenv.hostPlatform.system}.duckdb-community;
         };
       });
 
-      # For other extension sets or another package set (not cached):
+      # For other extension sets or another package set (not cached, except
+      # the two above):
       #   pkgs.pkgsStatic.callPackage duckdb-static.lib.package {
       #     inTreeExtensions = [ ... ];
       #     communityExtensions = [ "gatekeeper" ];

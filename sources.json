@@ -103,6 +103,13 @@
       "hash": "sha256-jZh7BtZnmDjolW69+aUWLv2vit/uB6a2LA9ds1wxir0=",
       "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
     },
+    "procstat": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-procstat",
+      "rev": "9fa16d5c931716f6669406def404cc0805563a47",
+      "hash": "sha256-jHsfheA37Jx/R3L9lvHrtoVuvE4JU5b0rhNlZGYW6Yw=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
     "quackie_stack": {
       "owner": "akshatagarwl",
       "repo": "duckdb_quackie_stack",

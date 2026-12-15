@@ -61,13 +61,14 @@ For another extension set (not cached):
 `sources.json` also pins community extensions, currently
 [`gatekeeper`](https://github.com/nozzle/duckdb-gatekeeper),
 [`quackie_stack`](https://github.com/teaguesterling/duckdb_quackie_stack),
-[`textplot`](https://github.com/query-farm/textplot), and six small host
+[`textplot`](https://github.com/query-farm/textplot), and seven small host
 readers for Linux and macOS:
 [`cpustat`](https://github.com/akshatagarwl/duckdb-cpustat) (CPU time by mode),
 [`loadavg`](https://github.com/akshatagarwl/duckdb-loadavg),
 [`memstat`](https://github.com/akshatagarwl/duckdb-memstat) (memory and swap),
 [`fsstat`](https://github.com/akshatagarwl/duckdb-fsstat) (filesystems),
-[`netif`](https://github.com/akshatagarwl/duckdb-netif) (interface counters)
+[`netif`](https://github.com/akshatagarwl/duckdb-netif) (interface counters),
+[`procstat`](https://github.com/akshatagarwl/duckdb-procstat) (processes by state, boot time)
 and [`launchd`](https://github.com/akshatagarwl/duckdb-launchd) (macOS jobs).
 quackie_stack is pinned to a commit of
 [a fork](https://github.com/akshatagarwl/duckdb_quackie_stack) that carries
@@ -89,7 +90,7 @@ them in sorted order:
 pkgs.pkgsStatic.callPackage duckdb-static.lib.package {
   communityExtensions = [
     "cpustat" "fsstat" "gatekeeper" "launchd" "loadavg"
-    "memstat" "netif" "quackie_stack" "textplot"
+    "memstat" "netif" "procstat" "quackie_stack" "textplot"
   ];
 }
 ```

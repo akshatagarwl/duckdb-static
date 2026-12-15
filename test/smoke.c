@@ -141,6 +141,11 @@ static void host(int argc, char **argv) {
 		expect("SELECT count(*) > 0 FROM network_interfaces()", "true");
 		expect("SELECT tx_bytes FROM network_interfaces_from_proc_net_dev('lo: 1 2 3 4 5 6 7 8 9 10 11 12')", "9");
 	}
+	if (linked(argc, argv, "procstat")) {
+		expect("SELECT uptime > 0 FROM boot_time()", "true");
+		expect("SELECT sum(count) > 0 FROM process_states()", "true");
+		expect("SELECT state FROM process_states_from_stat('42 (a (b) c) T 1')", "stopped");
+	}
 	if (linked(argc, argv, "launchd")) {
 		expect("SELECT label || ':' || pid FROM launchd_jobs_from_text("
 		       "'gui/501 = {\n\tservices = {\n\t\t     123      - \tcom.example.job\n\t}\n}\n')",

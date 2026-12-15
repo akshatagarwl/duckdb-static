@@ -116,6 +116,38 @@ static void textplot(void) {
 	refused("SELECT tp_qr('x')", "tp_qr");
 }
 
+// The host extensions (community, linked on request): each reads this machine,
+// and parses a fixture the same way on every platform. launchd only parses: the
+// build sandbox may not run launchctl.
+static void host(int argc, char **argv) {
+	if (linked(argc, argv, "cpustat")) {
+		expect("SELECT count(*) > 0 FROM cpu_times() WHERE mode = 'idle'", "true");
+		expect("SELECT seconds FROM cpu_times_from_proc_stat('cpu0 1 2 3 400') WHERE mode = 'idle'", "4.0");
+	} else {
+		refused("SELECT * FROM cpu_times()", "cpu_times");
+	}
+	if (linked(argc, argv, "loadavg")) {
+		expect("SELECT load_1m >= 0 FROM load_average()", "true");
+	}
+	if (linked(argc, argv, "memstat")) {
+		expect("SELECT total > 0 FROM memory()", "true");
+		expect("SELECT used FROM swap_from_meminfo('SwapTotal: 4 kB\nSwapFree: 1 kB')", "3072");
+	}
+	if (linked(argc, argv, "fsstat")) {
+		expect("SELECT count(*) > 0 FROM filesystems()", "true");
+		expect("SELECT mount_point FROM filesystems_from_mounts('/dev/sda1 /mnt/a\\040b ext4 rw 0 0')", "/mnt/a b");
+	}
+	if (linked(argc, argv, "netif")) {
+		expect("SELECT count(*) > 0 FROM network_interfaces()", "true");
+		expect("SELECT tx_bytes FROM network_interfaces_from_proc_net_dev('lo: 1 2 3 4 5 6 7 8 9 10 11 12')", "9");
+	}
+	if (linked(argc, argv, "launchd")) {
+		expect("SELECT label || ':' || pid FROM launchd_jobs_from_text("
+		       "'gui/501 = {\n\tservices = {\n\t\t     123      - \tcom.example.job\n\t}\n}\n')",
+		       "com.example.job:123");
+	}
+}
+
 int main(int argc, char **argv) {
 	if (argc < 2) {
 		fail("usage", "smoke v<version> <extension>=<version>...");
@@ -176,6 +208,7 @@ int main(int argc, char **argv) {
 	} else {
 		refused("SELECT tp_bar(1)", "tp_bar");
 	}
+	host(argc, argv);
 	// Last: it enforces a policy on the connection that refuses the checks above.
 	if (linked(argc, argv, "gatekeeper")) {
 		gatekeeper(db);

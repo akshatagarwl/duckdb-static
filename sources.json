@@ -53,12 +53,54 @@
     }
   },
   "community": {
+    "cpustat": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-cpustat",
+      "rev": "3daae5d550b3418a66829d6c651a86615eb24ac0",
+      "hash": "sha256-W7i3sKGRZiE5QhQHSh9ntJzqiWFnx0tIpmhLVTA+BuY=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "fsstat": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-fsstat",
+      "rev": "e606f57040f8f5a71a48467d6eba9a6ed210f85f",
+      "hash": "sha256-EEQ0ZI7uQynU6+pvADQPoBEHTUglWKi2BiIGkvyTV08=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
     "gatekeeper": {
       "owner": "nozzle",
       "repo": "duckdb-gatekeeper",
       "tag": "v0.4.5",
       "rev": "0d822bd1308df68a5f6675311cf33adbf16a8fe5",
       "hash": "sha256-wjOsSrDRyLfDkrGubWUelWEloXiIBrx2W09JLkGM6XU=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "launchd": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-launchd",
+      "rev": "912e947017ea8cd6efbef7e61af4cfd3a4cb27ab",
+      "hash": "sha256-tPnCl+rIEJ8MwbYJitI+ddIg+/nEuRDlJNQzm5Ev4bg=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "loadavg": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-loadavg",
+      "rev": "5c0daf345d290a215a8d0ccd4361681fe4dbccfd",
+      "hash": "sha256-OL3YjFCrLb60vueAUE1zA4xPnh4mmJA9MHDbbpW1688=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "memstat": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-memstat",
+      "rev": "19cf3c3480fb7e94f2c9fde89dd633d31ac166dd",
+      "hash": "sha256-8iPh3rWsCjRXuPz8N5yQqKC0w6Ht6Cd1Wnj4keNRtZQ=",
+      "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
+    },
+    "netif": {
+      "owner": "akshatagarwl",
+      "repo": "duckdb-netif",
+      "rev": "949e11ef86e8dea352dd653a680de82451c0f8d3",
+      "hash": "sha256-jZh7BtZnmDjolW69+aUWLv2vit/uB6a2LA9ds1wxir0=",
       "duckdb": "8d78114e90a53823803660bf821f6073ac87da8c"
     },
     "quackie_stack": {
